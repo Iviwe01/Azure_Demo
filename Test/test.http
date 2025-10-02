@@ -1,0 +1,29 @@
+###
+GET http://localhost:7243/api/Hello_World
+Accept: application/json
+
+###
+POST http://localhost:7243/api/Hello_World
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Test"
+}
+
+###
+GET http://localhost:7243/api/Calculator_Trigger/{a:int}/{b:int}
+Accept: application/json
+// Example: http://localhost:7243/api/Calculator_Trigger/5/10
+
+###
+POST http://localhost:7243/api/Calculator_Trigger
+Content-Type: application/json
+Accept: application/json
+
+{
+  "operator": "subtract",
+  "A": 4,
+  "B": 4
+}
+// Example with Operator values: "add", "subtract", "multiply", "divide"
