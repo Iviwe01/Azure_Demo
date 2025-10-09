@@ -1,6 +1,52 @@
 # ☕ Coffee API - Azure Functions Deployment
 
-This project contains a .NET 9 Azure Functions Coffee API with SQL Database integration, deployed to Azure using Infrastructure as Code (Bicep) and CI/CD with GitHub Actions.
+This project contains a **dual .NET configuration** Azure Functions Coffee API with SQL Database integration:
+- **Local Development**: .NET 9.0 (latest features and performance)
+- **Azure Cloud**: .NET 8.0 (stable cloud compatibility)
+
+## 🚀 Quick Start
+
+### Local Development (.NET 9.0)
+```bash
+dotnet build
+func start --port 7071
+```
+
+### Azure Deployment (.NET 8.0)
+```powershell
+.\deploy-azure-clean.ps1
+```
+
+## 🔧 Setup Instructions
+
+### 1. Configuration Setup
+Copy the template and add your credentials:
+```bash
+cp local.settings.json.template local.settings.json
+```
+
+Edit `local.settings.json` with your database credentials:
+```json
+{
+  "Values": {
+    "SqlConnectionString": "Server=YOUR_SERVER.database.windows.net;Database=YOUR_DATABASE;User Id=YOUR_USERNAME;Password=YOUR_PASSWORD;"
+  }
+}
+```
+
+### 2. Dual .NET Framework Setup
+The project automatically switches between:
+- **Local**: .NET 9.0 (when `AZURE_DEPLOYMENT` is not set)
+- **Cloud**: .NET 8.0 (when `AZURE_DEPLOYMENT=true`)
+
+This ensures you get the latest .NET features locally while maintaining Azure compatibility.
+
+## 🔐 Security Features
+
+- ✅ `local.settings.json` excluded from Git (contains sensitive data)
+- ✅ Template provided for easy setup (`local.settings.json.template`)
+- ✅ Connection strings stored securely in Azure App Settings
+- ✅ Automatic environment switching for deployments
 
 ## 🏗️ Architecture
 

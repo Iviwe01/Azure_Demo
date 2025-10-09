@@ -1,7 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <!-- Use .NET 9.0 for local development, .NET 8.0 for Azure deployment -->
+    <TargetFramework Condition="'$(AZURE_DEPLOYMENT)' != 'true'">net9.0</TargetFramework>
+    <TargetFramework Condition="'$(AZURE_DEPLOYMENT)' == 'true'">net8.0</TargetFramework>
     <AzureFunctionsVersion>v4</AzureFunctionsVersion>
     <OutputType>Exe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>

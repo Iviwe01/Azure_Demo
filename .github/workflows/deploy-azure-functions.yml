@@ -13,6 +13,7 @@ env:
   DOTNET_VERSION: '9.0.x'
   RESOURCE_GROUP_NAME: 'coffee-api-rg'
   LOCATION: 'West Europe'
+  AZURE_DEPLOYMENT: 'true' # This ensures .NET 8.0 is used for Azure deployment
 
 jobs:
   build:
@@ -31,7 +32,7 @@ jobs:
     - name: 'Restore dependencies'
       run: dotnet restore
 
-    - name: 'Build project'
+    - name: 'Build project (.NET 8.0 for Azure compatibility)'
       run: dotnet build --configuration Release --no-restore
 
     - name: 'Run tests (if any)'
