@@ -9,7 +9,7 @@
       "value": "West Europe"
     },
     "sqlConnectionString": {
-      "value": "Server=tcp:azurefunctionsdemo.database.windows.net,1433;Initial Catalog=azurefunctiondb;Persist Security Info=False;User ID=Iviwe01;Password=#1Smallz;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
+      "value": "PLACEHOLDER_REPLACE_WITH_ACTUAL_CONNECTION_STRING"
     },
     "sqlConnectionStringAAD": {
       "value": "Server=tcp:azurefunctionsdemo.database.windows.net,1433;Initial Catalog=azurefunctiondb;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;Authentication=Active Directory Default;"

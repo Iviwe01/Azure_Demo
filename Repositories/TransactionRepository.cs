@@ -14,7 +14,7 @@ namespace Azure_Demo.Repositories
         public TransactionRepository()
         {
             _connectionString = Environment.GetEnvironmentVariable("SqlConnectionString") ?? 
-                              "Server=azurefunctionsdemo.database.windows.net;Database=azurefunctiondb;User Id=Iviwe01;Password=#1Smallz;";
+                              throw new InvalidOperationException("SqlConnectionString environment variable is required");
         }
 
         public async Task<List<CoffeeTransaction>> GetAllTransactionsAsync()

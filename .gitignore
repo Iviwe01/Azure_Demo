@@ -4,6 +4,11 @@
 # Azure Functions localsettings file
 local.settings.json
 
+# Environment files
+.env
+.env.local
+.env.production
+
 # User-specific files
 *.suo
 *.user
