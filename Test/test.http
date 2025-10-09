@@ -85,3 +85,98 @@ Accept: application/json
 GET http://localhost:7071/api/coffee/transactions/count
 Accept: application/json
 // Get total number of transactions
+
+###############################################################################
+# 🌐 AZURE CLOUD ENDPOINTS (Use these after deploying to Azure)
+# Replace with your actual Azure Function App URL after deployment
+###############################################################################
+
+###
+GET https://coffee-api-functions-app.azurewebsites.net/api/Hello_World
+Accept: application/json
+// Test Hello World function in Azure Cloud
+
+###
+POST https://coffee-api-functions-app.azurewebsites.net/api/Hello_World
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Azure Cloud Test"
+}
+// Test Hello World POST in Azure Cloud
+
+###
+GET https://coffee-api-functions-app.azurewebsites.net/api/Calculator_Trigger/5/10
+Accept: application/json
+// Test Calculator GET function in Azure Cloud
+
+###
+POST https://coffee-api-functions-app.azurewebsites.net/api/Calculator_Trigger
+Content-Type: application/json
+Accept: application/json
+
+{
+  "Operator": "multiply",
+  "A": 7,
+  "B": 8
+}
+// Test Calculator POST function in Azure Cloud
+
+###
+GET https://coffee-api-functions-app.azurewebsites.net/api/database/test
+Accept: application/json
+// Test database connection in Azure Cloud
+
+###
+POST https://coffee-api-functions-app.azurewebsites.net/api/database/initialize
+Accept: application/json
+// Initialize database tables in Azure Cloud
+
+###
+POST https://coffee-api-functions-app.azurewebsites.net/api/database/transactions/create
+Accept: application/json
+// Create Transactions table in Azure Cloud
+
+###
+POST https://coffee-api-functions-app.azurewebsites.net/api/database/transactions/sample
+Accept: application/json
+// Insert sample transaction data in Azure Cloud
+
+###
+GET https://coffee-api-functions-app.azurewebsites.net/api/database/transactions
+Accept: application/json
+// Get all transactions from Azure Cloud database
+
+###
+GET https://coffee-api-functions-app.azurewebsites.net/api/database/calculations
+Accept: application/json
+// Get all saved calculations from Azure Cloud
+
+###
+GET https://coffee-api-functions-app.azurewebsites.net/api/test/repository
+Accept: application/json
+// Test TransactionRepository functionality in Azure Cloud
+
+###
+GET https://coffee-api-functions-app.azurewebsites.net/api/coffee/names
+Accept: application/json
+// Get all available coffee names from Azure Cloud
+
+###
+POST https://coffee-api-functions-app.azurewebsites.net/api/coffee/transactions
+Content-Type: application/json
+Accept: application/json
+
+{
+  "CashType": "cash",
+  "Card": "",
+  "Money": 3.75,
+  "CoffeeName": "Cappuccino"
+}
+// Insert a new coffee transaction in Azure Cloud
+
+###
+GET https://coffee-api-functions-app.azurewebsites.net/api/coffee/transactions/count
+Accept: application/json
+// Get total number of transactions from Azure Cloud

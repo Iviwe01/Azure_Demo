@@ -1,59 +1,159 @@
-name: Deploy Azure Functions
+name: Deploy Azure Functions to Azure Cloud
 
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
-  workflow_dispatch: # Allows manual triggering
+  workflow_dispatch: # Allow manual trigger
 
 env:
-  AZURE_FUNCTIONAPP_NAME: 'coffee-api-functions-app'   # Set this to your function app name
-  AZURE_FUNCTIONAPP_PACKAGE_PATH: '.'                   # Set this to the path to your function app project, defaults to the repository root
-  DOTNET_VERSION: '9.0.x'                              # Set this to the dotnet version to use
+  AZURE_FUNCTIONAPP_NAME: 'coffee-api-functions-app'
+  AZURE_FUNCTIONAPP_PACKAGE_PATH: '.'
+  DOTNET_VERSION: '9.0.x'
+  RESOURCE_GROUP_NAME: 'coffee-api-rg'
+  LOCATION: 'West Europe'
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
-    environment: production
-
+    name: Build and Test
+    
     steps:
     - name: 'Checkout GitHub Action'
       uses: actions/checkout@v4
 
-    - name: 'Setup .NET Core SDK'
-      uses: actions/setup-dotnet@v3
+    - name: 'Setup .NET Core SDK ${{ env.DOTNET_VERSION }}'
+      uses: actions/setup-dotnet@v4
       with:
         dotnet-version: ${{ env.DOTNET_VERSION }}
 
-    - name: 'Resolve Project Dependencies Using Dotnet'
-      shell: bash
-      run: |
-        pushd './${{ env.AZURE_FUNCTIONAPP_PACKAGE_PATH }}'
-        dotnet build --configuration Release --output ./output
-        popd
+    - name: 'Restore dependencies'
+      run: dotnet restore
+
+    - name: 'Build project'
+      run: dotnet build --configuration Release --no-restore
+
+    - name: 'Run tests (if any)'
+      run: dotnet test --no-restore --verbosity normal
+
+    - name: 'Publish project'
+      run: dotnet publish --configuration Release --no-build --output ./output
+
+    - name: 'Upload build artifacts'
+      uses: actions/upload-artifact@v4
+      with:
+        name: function-app
+        path: ./output
+
+  deploy-infrastructure:
+    runs-on: ubuntu-latest
+    name: Deploy Infrastructure with Bicep
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    
+    steps:
+    - name: 'Checkout GitHub Action'
+      uses: actions/checkout@v4
 
     - name: 'Login to Azure'
-      uses: azure/login@v1
+      uses: azure/login@v2
       with:
         creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-    - name: 'Run Azure Functions Action'
+    - name: 'Create Resource Group'
+      run: |
+        az group create \
+          --name ${{ env.RESOURCE_GROUP_NAME }} \
+          --location "${{ env.LOCATION }}"
+
+    - name: 'Deploy Bicep Template'
+      run: |
+        az deployment group create \
+          --resource-group ${{ env.RESOURCE_GROUP_NAME }} \
+          --template-file ./infra/main.bicep \
+          --parameters \
+            functionAppName="${{ env.AZURE_FUNCTIONAPP_NAME }}" \
+            location="${{ env.LOCATION }}" \
+            sqlConnectionString="${{ secrets.SQL_CONNECTION_STRING }}" \
+            sqlConnectionStringAAD="${{ secrets.SQL_CONNECTION_STRING_AAD }}"
+
+  deploy-function-app:
+    runs-on: ubuntu-latest
+    name: Deploy Function App Code
+    needs: [build, deploy-infrastructure]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: production
+    
+    steps:
+    - name: 'Download build artifacts'
+      uses: actions/download-artifact@v4
+      with:
+        name: function-app
+        path: ./output
+
+    - name: 'Login to Azure'
+      uses: azure/login@v2
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+    - name: 'Deploy Azure Functions'
       uses: Azure/functions-action@v1
-      id: fa
       with:
         app-name: ${{ env.AZURE_FUNCTIONAPP_NAME }}
-        package: '${{ env.AZURE_FUNCTIONAPP_PACKAGE_PATH }}/output'
+        package: './output'
         publish-profile: ${{ secrets.AZURE_FUNCTIONAPP_PUBLISH_PROFILE }}
 
-    - name: 'Configure App Settings'
-      uses: azure/CLI@v1
+    - name: 'Update Application Settings'
+      run: |
+        az functionapp config appsettings set \
+          --name ${{ env.AZURE_FUNCTIONAPP_NAME }} \
+          --resource-group ${{ env.RESOURCE_GROUP_NAME }} \
+          --settings \
+            "SqlConnectionString=${{ secrets.SQL_CONNECTION_STRING }}" \
+            "SqlConnectionStringAAD=${{ secrets.SQL_CONNECTION_STRING_AAD }}" \
+            "FUNCTIONS_WORKER_RUNTIME=dotnet-isolated" \
+            "FUNCTIONS_EXTENSION_VERSION=~4"
+
+  test-deployment:
+    runs-on: ubuntu-latest
+    name: Test Deployment
+    needs: deploy-function-app
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    
+    steps:
+    - name: 'Login to Azure'
+      uses: azure/login@v2
       with:
-        inlineScript: |
-          az functionapp config appsettings set \
-            --name ${{ env.AZURE_FUNCTIONAPP_NAME }} \
-            --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
-            --settings \
-              "SqlConnectionString=${{ secrets.SQL_CONNECTION_STRING }}" \
-              "SqlConnectionStringAAD=${{ secrets.SQL_CONNECTION_STRING_AAD }}" \
-              "FUNCTIONS_WORKER_RUNTIME=dotnet-isolated"
+        creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+    - name: 'Get Function App URL'
+      id: get-url
+      run: |
+        FUNCTION_URL=$(az functionapp show \
+          --name ${{ env.AZURE_FUNCTIONAPP_NAME }} \
+          --resource-group ${{ env.RESOURCE_GROUP_NAME }} \
+          --query "defaultHostName" --output tsv)
+        echo "FUNCTION_URL=https://$FUNCTION_URL" >> $GITHUB_OUTPUT
+
+    - name: 'Test Hello World Function'
+      run: |
+        echo "🕐 Waiting for deployment to complete..."
+        sleep 30
+        
+        echo "🧪 Testing Hello World function..."
+        curl -f "${{ steps.get-url.outputs.FUNCTION_URL }}/api/Hello_World" || exit 1
+        
+        echo "✅ Function deployment test successful!"
+
+    - name: 'Display Function URLs'
+      run: |
+        echo "🚀 Your Azure Functions are deployed!"
+        echo "📍 Function App URL: ${{ steps.get-url.outputs.FUNCTION_URL }}"
+        echo ""
+        echo "🔗 Available Endpoints:"
+        echo "• Hello World: ${{ steps.get-url.outputs.FUNCTION_URL }}/api/Hello_World"
+        echo "• Calculator (GET): ${{ steps.get-url.outputs.FUNCTION_URL }}/api/Calculator_Trigger/5/10"
+        echo "• Calculator (POST): ${{ steps.get-url.outputs.FUNCTION_URL }}/api/Calculator_Trigger"
+        echo "• Test Database: ${{ steps.get-url.outputs.FUNCTION_URL }}/api/database/test"
+        echo "• Coffee Names: ${{ steps.get-url.outputs.FUNCTION_URL }}/api/coffee/names"
