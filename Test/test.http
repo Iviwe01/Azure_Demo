@@ -1,9 +1,9 @@
 ###
-GET http://localhost:7243/api/Hello_World
+GET http://localhost:7071/api/Hello_World
 Accept: application/json
 
 ###
-POST http://localhost:7243/api/Hello_World
+POST http://localhost:7071/api/Hello_World
 Content-Type: application/json
 Accept: application/json
 
@@ -12,18 +12,76 @@ Accept: application/json
 }
 
 ###
-GET http://localhost:7243/api/Calculator_Trigger/{a:int}/{b:int}
+GET http://localhost:7071/api/Calculator_Trigger/5/10
 Accept: application/json
-// Example: http://localhost:7243/api/Calculator_Trigger/5/10
+// Example with actual numbers instead of placeholders
 
 ###
-POST http://localhost:7243/api/Calculator_Trigger
+POST http://localhost:7071/api/Calculator_Trigger
 Content-Type: application/json
 Accept: application/json
 
 {
-  "operator": "subtract",
+  "Operator": "divide",
   "A": 4,
   "B": 4
 }
 // Example with Operator values: "add", "subtract", "multiply", "divide"
+
+###
+GET http://localhost:7071/api/database/test
+Accept: application/json
+// Test database connection
+
+###
+POST http://localhost:7071/api/database/initialize
+Accept: application/json
+// Initialize database tables
+
+###
+POST http://localhost:7071/api/database/transactions/create
+Accept: application/json
+// Create Transactions table
+
+###
+POST http://localhost:7071/api/database/transactions/sample
+Accept: application/json
+// Insert sample transaction data
+
+###
+GET http://localhost:7071/api/database/transactions
+Accept: application/json
+// Get all transactions from database
+
+###
+GET http://localhost:7071/api/database/calculations
+Accept: application/json
+// Get all saved calculations
+
+###
+GET http://localhost:7071/api/test/repository
+Accept: application/json
+// Test TransactionRepository functionality
+
+###
+GET http://localhost:7071/api/coffee/names
+Accept: application/json
+// Get all available coffee names
+
+###
+POST http://localhost:7071/api/coffee/transactions
+Content-Type: application/json
+Accept: application/json
+
+{
+  "CashType": "card",
+  "Card": "ANON-0000-0000-0123",
+  "Money": 4.50,
+  "CoffeeName": "Latte"
+}
+// Insert a new coffee transaction
+
+###
+GET http://localhost:7071/api/coffee/transactions/count
+Accept: application/json
+// Get total number of transactions

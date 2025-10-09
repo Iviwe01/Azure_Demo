@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "functionAppName": {
+      "value": "coffee-api-functions-app"
+    },
+    "location": {
+      "value": "West Europe"
+    },
+    "sqlConnectionString": {
+      "value": "Server=tcp:azurefunctionsdemo.database.windows.net,1433;Initial Catalog=azurefunctiondb;Persist Security Info=False;User ID=Iviwe01;Password=#1Smallz;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
+    },
+    "sqlConnectionStringAAD": {
+      "value": "Server=tcp:azurefunctionsdemo.database.windows.net,1433;Initial Catalog=azurefunctiondb;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;Authentication=Active Directory Default;"
+    }
+  }
+}

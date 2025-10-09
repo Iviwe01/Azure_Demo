@@ -2,25 +2,41 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
-// using Azure_Demo.Models; // Removed because Models namespace does not exist or is not referenced
+using Azure_Demo.Models;
+using Azure_Demo.Services;
 
 namespace Calculator_Trigger;
 
 public class Calculator_Trigger
 {
     private readonly ILogger<Calculator_Trigger> _logger;
+    private readonly IDatabaseService _databaseService;
 
-    public Calculator_Trigger(ILogger<Calculator_Trigger> logger)
+    public Calculator_Trigger(ILogger<Calculator_Trigger> logger, IDatabaseService databaseService)
     {
         _logger = logger;
+        _databaseService = databaseService;
     }
 
     // GET endpoint with URL parameters
     [Function("Calculator_Trigger_Get")]
-    public IActionResult RunGet([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "Calculator_Trigger/{a:int}/{b:int}")] HttpRequest req, int a, int b)
+    public async Task<IActionResult> RunGet([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "Calculator_Trigger/{a:double}/{b:double}")] HttpRequest req, double a, double b)
     {
         _logger.LogInformation("C# HTTP GET trigger function processed a request.");
-        return new OkObjectResult(new CalculationResult { A = a, B = b, Sum = a + b });
+        
+        var result = a + b;
+        
+        // Save to database
+        try
+        {
+            await _databaseService.SaveCalculationAsync(a, b, "add", result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to save calculation to database");
+        }
+        
+        return new OkObjectResult(new CalculationResult { A = a, B = b, Sum = result });
     }
 
     // POST endpoint with JSON body
@@ -46,6 +62,16 @@ public class Calculator_Trigger
                 "divide" => request.B != 0 ? request.A / request.B : throw new DivideByZeroException("Cannot divide by zero"),
                 _ => throw new ArgumentException($"Unsupported operator: {request.Operator}")
             };
+
+            // Save to database
+            try
+            {
+                await _databaseService.SaveCalculationAsync(request.A, request.B, request.Operator.ToLower(), result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to save calculation to database");
+            }
 
             return new OkObjectResult(new 
             { 
