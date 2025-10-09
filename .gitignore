@@ -9,6 +9,11 @@ local.settings.json
 .env.local
 .env.production
 
+# Production parameter files (add to prevent accidental commits)
+*.parameters.prod.json
+*.parameters.local.json
+appsettings.*.json
+
 # User-specific files
 *.suo
 *.user

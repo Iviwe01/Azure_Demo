@@ -17,6 +17,12 @@
 1. Use Azure App Settings/Environment Variables
 2. Pass connection strings as secure parameters during deployment
 3. Use Azure Key Vault for production environments
+4. Keep production parameter files (*.parameters.prod.json) local and never commit them
+
+#### For Bicep Template Parameters:
+1. Always use placeholder values in committed parameter files
+2. Create separate production parameter files locally for actual deployments
+3. Pass sensitive parameters via GitHub Secrets in CI/CD pipelines
 
 #### For GitHub Actions:
 1. Store connection strings as GitHub Secrets
@@ -45,8 +51,10 @@ param sqlConnectionString string = '@Microsoft.KeyVault(VaultName=mykeyvault;Sec
 ## Quick Fix Checklist:
 - [x] Removed hardcoded passwords from TransactionRepository.cs
 - [x] Replaced hardcoded connection string in main.parameters.json with placeholder
+- [x] Replaced Azure AD connection string in main.parameters.json with placeholder
 - [x] Ensured local.settings.json is in .gitignore
 - [x] Added .env files to .gitignore
+- [x] Added production parameter files to .gitignore
 - [x] Created .env.example with template
 - [x] Updated security documentation
 
